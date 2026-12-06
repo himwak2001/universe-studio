@@ -329,6 +329,32 @@
   color: var(--color-text-secondary);
 }
 
+.checkbox-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.checkbox-pill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.checkbox-pill input[type="checkbox"] {
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
 /* Additional Badges */
 .badge--muted {
   background: rgba(148, 163, 184, 0.12);

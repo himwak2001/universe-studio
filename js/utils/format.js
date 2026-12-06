@@ -66,3 +66,27 @@ export function statusBadgeClass(status) {
 export function formatStatusLabel(status) {
   return String(status || 'DRAFT').replaceAll('_', ' ');
 }
+
+const REVEAL_BADGE_MAP = {
+  UNREVEALED: 'badge--warning',
+  HINTED: 'badge--info',
+  REVEALED: 'badge--success',
+  RED_HERRING: 'badge--danger'
+};
+
+export function revealBadgeClass(status) {
+  return REVEAL_BADGE_MAP[status] || 'badge--muted';
+}
+
+const CONNECTION_TYPE_LABELS = {
+  CLUE_LINK: 'Clue Link',
+  CHARACTER_EVENT: 'Character / Event',
+  OBJECT_APPEARANCE: 'Object Appearance',
+  HISTORICAL_EVENT: 'Historical Event',
+  FORESHADOWING: 'Foreshadowing',
+  OTHER: 'Other'
+};
+
+export function formatConnectionType(type) {
+  return CONNECTION_TYPE_LABELS[type] || formatStatusLabel(type);
+}

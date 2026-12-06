@@ -21,9 +21,9 @@ const NAV_GROUPS = [
   {
     section: 'Lore & Continuity',
     items: [
-      { id: 'characters', label: 'Characters', href: null, badge: 'Phase 5' },
-      { id: 'clues', label: 'Mystery & Clues', href: null, badge: 'Phase 5' },
-      { id: 'connections', label: 'Connections', href: null, badge: 'Phase 5' }
+      { id: 'characters', label: 'Characters', href: 'studio/characters.html' },
+      { id: 'clues', label: 'Mystery & Clues', href: 'studio/clues.html' },
+      { id: 'connections', label: 'Connections', href: 'studio/connections.html' }
     ]
   },
   {

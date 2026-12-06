@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mystery &amp; Clue Registry — Universe Studio</title>
+  <meta name="description" content="Track clues, unrevealed truths, intended revelations, and multi-story mystery continuity.">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/studio.css">
+</head>
+<body>
+  <div id="auth-gate-loader" class="auth-gate-loader">
+    <div class="stack-sm">
+      <span class="spinner" aria-hidden="true"></span>
+      <p class="muted">Loading Mystery &amp; Clue Registry...</p>
+    </div>
+  </div>
+
+  <div id="studio-shell" class="studio-shell" hidden>
+    <aside id="studio-sidebar" class="studio-sidebar" aria-label="Studio navigation"></aside>
+
+    <div class="studio-workspace">
+      <header class="studio-topbar">
+        <div style="display: flex; align-items: center; gap: var(--space-3);">
+          <button type="button" id="mobile-nav-toggle" class="btn btn--secondary btn--sm studio-mobile-toggle" aria-expanded="false" aria-controls="studio-sidebar">
+            Menu
+          </button>
+          <h1 id="studio-page-title" style="font-size: var(--text-xl); margin: 0;">Mystery &amp; Clue Registry</h1>
+        </div>
+        <button type="button" id="new-clue-btn" class="btn btn--primary btn--sm">+ New Clue</button>
+      </header>
+
+      <main class="studio-content stack-lg">
+        <div id="clues-alert" class="alert" role="alert" hidden></div>
+
+        <div class="workspace-split">
+          <!-- Left Clue List -->
+          <section class="card">
+            <div class="section-header">
+              <h2 class="card__title" style="margin: 0;">Clues Registry</h2>
+            </div>
+            <div class="form-stack" style="margin-bottom: var(--space-4);">
+              <div class="form-field">
+                <label class="form-label" for="clue-universe-filter">Universe</label>
+                <select id="clue-universe-filter" class="form-select">
+                  <option value="">All Universes</option>
+                </select>
+              </div>
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label class="form-label" for="clue-status-filter">Reveal Status</label>
+                  <select id="clue-status-filter" class="form-select">
+                    <option value="">All</option>
+                    <option value="UNREVEALED">UNREVEALED</option>
+                    <option value="HINTED">HINTED</option>
+                    <option value="REVEALED">REVEALED</option>
+                    <option value="RED_HERRING">RED HERRING</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="clue-search">Search</label>
+                  <input id="clue-search" class="form-input" type="search" placeholder="Code or title...">
+                </div>
+              </div>
+            </div>
+            <div id="clues-list" class="item-list">
+              <div class="muted">Loading clues...</div>
+            </div>
+          </section>
+
+          <!-- Right Clue Editor -->
+          <section class="card">
+            <div class="section-header">
+              <div>
+                <div class="card__eyebrow" id="clue-form-eyebrow">New Clue</div>
+                <h2 class="card__title" id="clue-form-title" style="margin: 0;">Register a Clue</h2>
+              </div>
+              <span id="clue-reveal-badge" class="badge badge--warning">UNREVEALED</span>
+            </div>
+
+            <form id="clue-form" class="form-stack" novalidate>
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label class="form-label" for="cl-universe">Universe</label>
+                  <select id="cl-universe" class="form-select" required></select>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="cl-code">Clue Identifier (Unique per Universe)</label>
+                  <input id="cl-code" class="form-input" type="text" placeholder="e.g. CLUE-001" required>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label class="form-label" for="cl-title">Clue Title</label>
+                  <input id="cl-title" class="form-input" type="text" placeholder="e.g. The Cracked Chronometer" required>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="cl-reveal-status">Reveal Status</label>
+                  <select id="cl-reveal-status" class="form-select">
+                    <option value="UNREVEALED">UNREVEALED</option>
+                    <option value="HINTED">HINTED</option>
+                    <option value="REVEALED">REVEALED</option>
+                    <option value="RED_HERRING">RED HERRING</option>
+                  </select>
+                </div>
+              </div>
+
+              <label class="form-check" for="cl-public">
+                <input type="checkbox" id="cl-public">
+                <div>
+                  <div class="form-check__title">Public Clue Entry</div>
+                  <div class="form-check__desc">
+                    Exposes only the observation &amp; appearance when the universe is published. <strong>Actual Meaning</strong> remains hidden in PostgreSQL until Reveal Status is <code>REVEALED</code>.
+                  </div>
+                </div>
+              </label>
+
+              <div class="form-field">
+                <label class="form-label" for="cl-description">Observed Clue Description</label>
+                <textarea id="cl-description" class="form-textarea" placeholder="What characters or readers observe on the surface..."></textarea>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label class="form-label" for="cl-story">Associated Story</label>
+                  <select id="cl-story" class="form-select">
+                    <option value="">None specified</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="cl-episode">Associated Episode</label>
+                  <select id="cl-episode" class="form-select">
+                    <option value="">None specified</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label class="form-label" for="cl-first-appearance">First Appearance Note</label>
+                  <input id="cl-first-appearance" class="form-input" type="text" placeholder="e.g. Opening scene at Dock 4">
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="cl-related-events">Related Events</label>
+                  <input id="cl-related-events" class="form-input" type="text" placeholder="e.g. Blackout of 2194">
+                </div>
+              </div>
+
+              <div class="form-field">
+                <span class="form-label">Related Characters</span>
+                <div id="cl-related-characters" class="checkbox-grid">
+                  <span class="muted">Select a universe to link characters.</span>
+                </div>
+              </div>
+
+              <div class="private-panel stack-sm">
+                <div class="private-panel__label">Mystery Truth &amp; Private Planning (Protected)</div>
+                <div class="form-field">
+                  <label class="form-label" for="cl-actual-meaning">Actual Meaning (Hidden publicly unless Reveal Status = REVEALED)</label>
+                  <textarea id="cl-actual-meaning" class="form-textarea" placeholder="What this clue truly means in the universe..."></textarea>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="cl-intended-revelation">Intended Revelation (Always Private)</label>
+                  <textarea id="cl-intended-revelation" class="form-textarea" placeholder="Which future story/episode will pay off this clue?"></textarea>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="cl-private-notes">Private Continuity Notes (Always Private)</label>
+                  <textarea id="cl-private-notes" class="form-textarea" placeholder="Red herring mechanics, timeline checks, author notes..."></textarea>
+                </div>
+              </div>
+
+              <div class="toolbar" style="justify-content: space-between;">
+                <button type="submit" id="cl-save-btn" class="btn btn--primary">Save Clue</button>
+                <button type="button" id="cl-delete-btn" class="btn btn--danger" hidden>Delete Clue</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="../js/pages/studio-clues.js"></script>
+</body>
+</html>

@@ -11,8 +11,10 @@ A personal creative studio and public reading platform for building, organizing,
 ## Project Structure
 
 - `index.html` — Public Universe landing page
-- `css/` — Design system tokens (`tokens.css`), base styles (`base.css`), reusable components (`components.css`)
-- `js/` — Configuration (`config.js`), services, utilities, and page controllers
+- `auth/` — Login, password reset request, and recovery completion pages
+- `studio/` — Authenticated Private Studio workspace
+- `css/` — Design system tokens (`tokens.css`), base styles (`base.css`), components (`components.css`), and Studio layout (`studio.css`)
+- `js/` — Configuration (`config.js`), services (`supabase.js`, `auth.js`), utilities (`dom.js`, `modals.js`), and page controllers
 - `supabase/migrations/` — Version-controlled PostgreSQL schema, public views, and RLS policies
 - `.github/workflows/deploy.yml` — Static deployment workflow for GitHub Pages
 
@@ -34,4 +36,5 @@ Then open the URL printed in your terminal (typically `http://localhost:3000`).
 
 ## Current Status
 
-- **Phase 1A (In Progress):** Local foundation, design system, base-path routing helper, and GitHub Pages workflow.
+- **Phase 1 (Done):** Repository, design system, subpath-safe routing, GitHub Pages deployment, PostgreSQL schema (8 tables, RLS, 7 `public_*` views).
+- **Phase 2 (Active):** Authentication (sign in, owner setup, logout, forgot/reset password), protected Studio guard, and live authenticated vs. anonymous RLS verification.

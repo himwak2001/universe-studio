@@ -1,5 +1,20 @@
-import { APP_CONFIG, isSupabaseConfigured } from '../config.js';
+import { APP_CONFIG, appUrl, isSupabaseConfigured } from '../config.js';
+import { getSession } from '../services/auth.js';
 import { getSupabaseClient } from '../services/supabase.js';
+
+async function updateStudioNavLink() {
+  const navLink = document.getElementById('nav-studio-link');
+  if (!navLink) return;
+
+  const session = await getSession();
+  if (session) {
+    navLink.href = appUrl('studio/index.html');
+    navLink.textContent = 'Open Studio';
+  } else {
+    navLink.href = appUrl('auth/login.html');
+    navLink.textContent = 'Studio Sign In';
+  }
+}
 
 async function renderSystemStatus() {
   const basePathEl = document.getElementById('status-base-path');
@@ -44,4 +59,7 @@ async function renderSystemStatus() {
   }
 }
 
-document.addEventListener('DOMContentLoaded', renderSystemStatus);
+document.addEventListener('DOMContentLoaded', () => {
+  renderSystemStatus();
+  updateStudioNavLink();
+});

@@ -7,6 +7,16 @@
   <meta name="description" content="Explore published stories, episodes, characters, and lore from an original fictional universe.">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://vgwbmhspsfumsbkdvxcr.supabase.co" crossorigin>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('universe-studio-theme') === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+        document.documentElement.style.colorScheme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <style>html[data-theme="dark"]{background-color:#141414;color:#f5f5f5;}</style>
   <link rel="stylesheet" href="./css/tokens.css">
   <link rel="stylesheet" href="./css/base.css">
   <link rel="stylesheet" href="./css/components.css">

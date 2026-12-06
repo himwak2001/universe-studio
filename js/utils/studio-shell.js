@@ -15,7 +15,7 @@ const NAV_GROUPS = [
       { id: 'dashboard', label: 'Dashboard', href: 'studio/index.html' },
       { id: 'universes', label: 'Universes', href: 'studio/universes.html' },
       { id: 'stories', label: 'Stories & Episodes', href: 'studio/stories.html' },
-      { id: 'editor', label: 'Episode Editor', href: null, badge: 'Phase 4' }
+      { id: 'editor', label: 'Episode Editor', href: 'studio/editor.html' }
     ]
   },
   {

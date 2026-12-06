@@ -34,6 +34,7 @@ jobs:
             --exclude='supabase' \
             --exclude='README.md' \
             --exclude='.gitignore' \
+            --exclude='serve.json' \
             --exclude='_site' \
             ./ _site/
 

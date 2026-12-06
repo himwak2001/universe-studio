@@ -38,4 +38,5 @@ Then open the URL printed in your terminal (typically `http://localhost:3000`).
 
 - **Phase 1 (Done):** Repository, design system, subpath-safe routing, GitHub Pages deployment, PostgreSQL schema (8 tables, RLS, 7 `public_*` views).
 - **Phase 2 (Done):** Authentication, protected Studio route guard, password reset, and live RLS verification.
-- **Phase 3 (Active):** Core Studio — Dashboard KPIs, Universe CRUD/archiving, Story Library, Season management, and Episode creation/ordering.
+- **Phase 3 (Done):** Core Studio — Dashboard KPIs, Universe CRUD/archiving, Story Library, Season management, and Episode creation/ordering.
+- **Phase 4 (Active):** Split-screen Markdown Episode Editor (CodeMirror 5), sanitized live preview (`marked` + `DOMPurify`), autosave, revision history/restore, and explicit publication workflow.

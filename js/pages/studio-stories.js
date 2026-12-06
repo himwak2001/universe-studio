@@ -277,7 +277,7 @@ function renderEpisodes() {
   });
   container.querySelectorAll('[data-open-editor]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      showToast('Markdown Episode Editor will be added in Phase 4.', 'info');
+      window.location.href = appUrl(`studio/editor.html?id=${encodeURIComponent(btn.dataset.openEditor)}`);
     });
   });
   container.querySelectorAll('[data-delete-ep]').forEach((btn) => {

@@ -25,11 +25,70 @@ export async function getEpisode(id) {
   const client = requireClient();
   const { data, error } = await client
     .from('episodes')
-    .select('*, stories(id, title, universe_id), seasons(id, season_number, title)')
+    .select('*, stories(id, title, status, is_public, universe_id, universes(id, title, status, is_public)), seasons(id, season_number, title, is_public)')
     .eq('id', id)
     .single();
 
   if (error) throw mapDbError(error, 'Failed to load episode.');
+  return data;
+}
+
+export async function listEpisodesWithStories() {
+  const client = requireClient();
+  const { data, error } = await client
+    .from('episodes')
+    .select('id, title, episode_number, status, word_count, updated_at, story_id, stories(id, title)')
+    .order('updated_at', { ascending: false });
+
+  if (error) throw mapDbError(error, 'Failed to load episodes list.');
+  return data ?? [];
+}
+
+/**
+ * Saves episode Markdown content and private notes WITHOUT altering publication status.
+ */
+export async function saveEpisodeContent(id, payload) {
+  const client = requireClient();
+  const now = new Date().toISOString();
+  const { data, error } = await client
+    .from('episodes')
+    .update({
+      title: payload.title,
+      summary: payload.summary ?? '',
+      content_markdown: payload.content_markdown ?? '',
+      word_count: Number(payload.word_count) || 0,
+      continuity_notes: payload.continuity_notes ?? '',
+      private_notes: payload.private_notes ?? '',
+      last_saved_at: now
+    })
+    .eq('id', id)
+    .select('*, stories(id, title, status, is_public, universe_id, universes(id, title, status, is_public)), seasons(id, season_number, title, is_public)')
+    .single();
+
+  if (error) throw mapDbError(error, 'Failed to save episode content.');
+  return data;
+}
+
+/**
+ * Explicitly transitions episode workflow/publication status.
+ */
+export async function setEpisodeStatus(id, nextStatus, existingPublishedAt = null) {
+  const client = requireClient();
+  const publishedAt = nextStatus === 'PUBLISHED'
+    ? (existingPublishedAt || new Date().toISOString())
+    : existingPublishedAt;
+
+  const { data, error } = await client
+    .from('episodes')
+    .update({
+      status: nextStatus,
+      published_at: publishedAt
+    })
+    .eq('id', id)
+    .select('*, stories(id, title, status, is_public, universe_id, universes(id, title, status, is_public)), seasons(id, season_number, title, is_public)')
+    .single();
+
+  if (error) throw mapDbError(error, 'Failed to update episode status.');
   return data;
 }
 

@@ -16,7 +16,7 @@ function renderRecentActivity(recent) {
       subtitle: ep.stories?.title || 'Story',
       status: ep.status,
       updated_at: ep.updated_at,
-      href: appUrl(`studio/stories.html?story=${encodeURIComponent(ep.story_id)}`)
+      href: appUrl(`studio/editor.html?id=${encodeURIComponent(ep.id)}`)
     })),
     ...recent.stories.map((story) => ({
       kind: 'Story',

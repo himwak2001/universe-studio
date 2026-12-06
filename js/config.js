@@ -15,8 +15,8 @@ export const APP_CONFIG = Object.freeze({
   basePath: APP_ROOT_URL.pathname,
   // Phase 1B: Replace these placeholders with your Supabase Project URL and Publishable/Anon key.
   // NEVER place a Supabase service_role key in frontend code.
-  supabaseUrl: '',
-  supabaseAnonKey: ''
+  supabaseUrl: 'https://vgwbmhspsfumsbkdvxcr.supabase.co',
+  supabaseAnonKey: 'sb_publishable_IlN9mp9ezitOnaX1KSGNGQ_8jWEh71b'
 });
 
 /**

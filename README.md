@@ -22,14 +22,15 @@ A personal creative studio and public reading platform for building, organizing,
 - `auth/login.html` — Sign In, Forgot Password, and Initial Owner Account setup
 - `auth/reset-password.html` — Password Recovery completion
 
-### Private Studio (Authenticated via `requireAuth()`)
-- `studio/index.html` — Studio Dashboard (KPIs, Quick Actions, Recent Edits, Live RLS Diagnostics)
-- `studio/universes.html` — Universe CRUD, Archiving, World Rules & Private Notes
-- `studio/stories.html` — Story Library, Season Management & Episode Ordering
-- `studio/editor.html` — Split-screen Markdown Episode Editor, Live Sanitized Preview, Autosave, Revision History & Publish Workflow
-- `studio/characters.html` — Character Roster, Appearances, Associated Stories & Private Notes
-- `studio/clues.html` — Mystery & Clue Registry (`CLUE-001`, Reveal Status, Protected Actual Meaning)
-- `studio/connections.html` — Cross-Story Universe Connections & Private Explanations
+### Private Studio (Zero-Reload SPA via `studio/index.html`)
+- `studio/index.html#/dashboard` — Studio Dashboard (KPIs, Quick Actions, Recent Edits, Live RLS Diagnostics)
+- `studio/index.html#/universes` — Universe CRUD, Archiving, World Rules & Private Notes
+- `studio/index.html#/stories` — Story Library & Season Management
+- `studio/index.html#/episodes` — Dedicated Episodes Directory & Reordering
+- `studio/index.html#/editor` — Fluent Split-screen Markdown Editor, Live Sanitized Preview, Autosave, Slide-over Private Notes & Revision Drawers, and Publish Workflow
+- `studio/index.html#/characters` — Character Roster, Appearances, Associated Stories & Private Notes
+- `studio/index.html#/clues` — Mystery & Clue Registry (`CLUE-001`, Reveal Status, Protected Actual Meaning)
+- `studio/index.html#/connections` — Cross-Story Universe Connections & Private Explanations
 
 ## Security Architecture
 

@@ -3,26 +3,11 @@ import {
   getSafeNextUrl,
   redirectIfAuthenticated,
   requestPasswordReset,
-  signInWithPassword,
-  signUpOwner
+  signInWithPassword
 } from '../services/auth.js';
-import { clearAlert, qs, qsa, setButtonLoading, showAlert } from '../utils/dom.js';
+import { clearAlert, qs, setButtonLoading, showAlert } from '../utils/dom.js';
 import { showToast } from '../utils/modals.js';
-
-const MODE_COPY = {
-  signin: {
-    title: 'Sign in to Universe Studio',
-    subtitle: 'Authenticate with your owner account to manage universes, drafts, clues, and continuity notes.'
-  },
-  reset: {
-    title: 'Reset your password',
-    subtitle: 'Enter your owner email address to receive a secure password recovery link.'
-  },
-  signup: {
-    title: 'Create initial owner account',
-    subtitle: 'Set up your primary Universe Studio account. Remember to disable open signups afterward.'
-  }
-};
+import { bindThemeToggles } from '../utils/theme.js';
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -32,18 +17,24 @@ function setMode(mode) {
   const alertEl = qs('#auth-alert');
   clearAlert(alertEl);
 
-  const headingEl = qs('#auth-heading');
-  const subtitleEl = qs('#auth-subtitle');
-  if (headingEl) headingEl.textContent = MODE_COPY[mode].title;
-  if (subtitleEl) subtitleEl.textContent = MODE_COPY[mode].subtitle;
+  const isReset = mode === 'reset';
+  qs('#signin-form').hidden = isReset;
+  qs('#reset-form').hidden = !isReset;
 
-  qsa('.tab-btn').forEach((btn) => {
-    btn.setAttribute('aria-selected', String(btn.dataset.mode === mode));
-  });
+  qs('#auth-heading').textContent = isReset ? 'Reset your password' : 'Sign in';
+  qs('#auth-subtitle').textContent = isReset
+    ? 'Enter your email address to receive a recovery link.'
+    : 'Use your Universe Studio account to continue.';
 
-  qs('#signin-form').hidden = mode !== 'signin';
-  qs('#reset-form').hidden = mode !== 'reset';
-  qs('#signup-form').hidden = mode !== 'signup';
+  if (isReset) {
+    const typedEmail = qs('#signin-email').value.trim();
+    if (typedEmail && !qs('#reset-email').value) {
+      qs('#reset-email').value = typedEmail;
+    }
+    qs('#reset-email').focus();
+  } else {
+    qs('#signin-email').focus();
+  }
 }
 
 function showReasonNotice() {
@@ -52,19 +43,20 @@ function showReasonNotice() {
   const reason = params.get('reason');
 
   if (reason === 'expired') {
-    showAlert(alertEl, 'Your session expired. Please sign in again to continue.', 'warning');
+    showAlert(alertEl, 'Your session expired. Sign in again to continue.', 'warning');
   } else if (reason === 'signed_out') {
-    showAlert(alertEl, 'You have been signed out of Universe Studio.', 'info');
+    showAlert(alertEl, 'You have been signed out.', 'info');
   } else if (reason === 'password_updated') {
-    showAlert(alertEl, 'Password updated successfully. You can now sign in with your new password.', 'success');
+    showAlert(alertEl, 'Password updated. Sign in with your new password.', 'success');
   } else if (reason === 'config') {
     showAlert(alertEl, 'Supabase configuration is missing in js/config.js.', 'error');
   }
 }
 
 async function init() {
+  bindThemeToggles();
   if (!isSupabaseConfigured()) {
-    showAlert(qs('#auth-alert'), 'Supabase is not configured yet. Complete Phase 1B in js/config.js.', 'error');
+    showAlert(qs('#auth-alert'), 'Supabase is not configured in js/config.js.', 'error');
     return;
   }
 
@@ -73,13 +65,11 @@ async function init() {
 
   showReasonNotice();
 
-  qsa('.tab-btn').forEach((btn) => {
-    btn.addEventListener('click', () => setMode(btn.dataset.mode));
-  });
+  qs('#show-reset-btn').addEventListener('click', () => setMode('reset'));
+  qs('#back-signin-btn').addEventListener('click', () => setMode('signin'));
 
   const alertEl = qs('#auth-alert');
 
-  // Sign In handler
   qs('#signin-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     clearAlert(alertEl);
@@ -88,11 +78,11 @@ async function init() {
     const password = qs('#signin-password').value;
 
     if (!isValidEmail(email)) {
-      showAlert(alertEl, 'Please enter a valid email address.', 'error');
+      showAlert(alertEl, 'Enter a valid email address.', 'error');
       return;
     }
     if (!password) {
-      showAlert(alertEl, 'Please enter your password.', 'error');
+      showAlert(alertEl, 'Enter your password.', 'error');
       return;
     }
 
@@ -101,92 +91,39 @@ async function init() {
 
     try {
       await signInWithPassword(email, password);
-      showToast('Signed in successfully', 'success');
+      showToast('Signed in', 'success');
       const params = new URLSearchParams(window.location.search);
       window.location.replace(getSafeNextUrl(params.get('next')));
     } catch (err) {
-      console.error('Sign in failed:', err);
-      showAlert(alertEl, err?.message || 'Unable to sign in. Verify your email and password.', 'error');
+      showAlert(alertEl, err?.message || 'Incorrect email or password.', 'error');
     } finally {
       setButtonLoading(submitBtn, false);
     }
   });
 
-  // Forgot Password handler
   qs('#reset-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     clearAlert(alertEl);
 
     const email = qs('#reset-email').value.trim();
     if (!isValidEmail(email)) {
-      showAlert(alertEl, 'Please enter a valid email address.', 'error');
+      showAlert(alertEl, 'Enter a valid email address.', 'error');
       return;
     }
 
     const submitBtn = qs('#reset-submit');
-    setButtonLoading(submitBtn, true, 'Sending link...');
+    setButtonLoading(submitBtn, true, 'Sending...');
 
     try {
       await requestPasswordReset(email);
       showAlert(
         alertEl,
-        'If an account exists for that email, a password reset link has been sent. Check your inbox.',
+        'If an account exists for that email, a password reset link has been sent.',
         'success'
       );
       qs('#reset-form').reset();
     } catch (err) {
-      console.error('Password reset request failed:', err);
-      showAlert(alertEl, err?.message || 'Could not send reset email right now.', 'error');
-    } finally {
-      setButtonLoading(submitBtn, false);
-    }
-  });
-
-  // Create Initial Owner Account handler
-  qs('#signup-form').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    clearAlert(alertEl);
-
-    const email = qs('#signup-email').value.trim();
-    const password = qs('#signup-password').value;
-    const confirm = qs('#signup-password-confirm').value;
-
-    if (!isValidEmail(email)) {
-      showAlert(alertEl, 'Please enter a valid email address.', 'error');
-      return;
-    }
-    if (password.length < 8) {
-      showAlert(alertEl, 'Password must be at least 8 characters long.', 'error');
-      return;
-    }
-    if (password !== confirm) {
-      showAlert(alertEl, 'Passwords do not match.', 'error');
-      return;
-    }
-
-    const submitBtn = qs('#signup-submit');
-    setButtonLoading(submitBtn, true, 'Creating account...');
-
-    try {
-      const data = await signUpOwner(email, password);
-      if (data?.session) {
-        showToast('Owner account created', 'success');
-        window.location.replace(getSafeNextUrl(null));
-      } else {
-        showAlert(
-          alertEl,
-          'Owner account created. Check your inbox to confirm your email address, then sign in.',
-          'success'
-        );
-        qs('#signup-form').reset();
-      }
-    } catch (err) {
-      console.error('Owner signup failed:', err);
-      showAlert(
-        alertEl,
-        err?.message || 'Registration failed. Public signups may already be disabled in Supabase Auth.',
-        'error'
-      );
+      showAlert(alertEl, err?.message || 'Unable to send reset email right now.', 'error');
     } finally {
       setButtonLoading(submitBtn, false);
     }

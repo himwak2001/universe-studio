@@ -123,7 +123,7 @@ export async function requireAuth() {
 
   const session = await getSession();
   if (!session) {
-    const next = encodeURIComponent(window.location.pathname + window.location.search);
+    const next = encodeURIComponent(window.location.pathname + window.location.search + window.location.hash);
     window.location.replace(appUrl(`auth/login.html?next=${next}`));
     return null;
   }
@@ -132,7 +132,7 @@ export async function requireAuth() {
   const { data, error } = await client.auth.getUser();
   if (error || !data?.user) {
     await client.auth.signOut().catch(() => {});
-    const next = encodeURIComponent(window.location.pathname + window.location.search);
+    const next = encodeURIComponent(window.location.pathname + window.location.search + window.location.hash);
     window.location.replace(appUrl(`auth/login.html?reason=expired&next=${next}`));
     return null;
   }

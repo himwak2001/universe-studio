@@ -83,7 +83,7 @@ function renderStoryUnavailable() {
 }
 
 async function init() {
-  await initPublicShell('stories');
+  initPublicShell('stories');
 
   const storyId = new URLSearchParams(window.location.search).get('id');
   if (!storyId) {

@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Universe Studio — Explore Original Stories</title>
+  <title>Universe Studio — Original Fiction &amp; Lore</title>
   <meta name="description" content="Explore published stories, episodes, characters, and lore from an original fictional universe.">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://vgwbmhspsfumsbkdvxcr.supabase.co" crossorigin>
   <link rel="stylesheet" href="./css/tokens.css">
   <link rel="stylesheet" href="./css/base.css">
   <link rel="stylesheet" href="./css/components.css">
@@ -14,34 +16,32 @@
   <header id="public-header" class="site-header"></header>
 
   <main id="main-content" class="container">
-    <section class="hero">
+    <section class="public-hero">
       <div class="card__eyebrow">Original Fictional Universe</div>
-      <h1 id="hero-title" class="hero__title">Stories woven across one living universe.</h1>
-      <p id="hero-subtitle" class="hero__subtitle">
-        Discover independent narratives connected by shared history, characters, and unfolding mysteries.
+      <h1 id="hero-title" class="public-hero__title">Stories woven across one living universe.</h1>
+      <p id="hero-subtitle" class="public-hero__subtitle">
+        Discover independent stories connected by shared characters, unfolding mysteries, and hidden history.
       </p>
-      <div class="hero__actions">
-        <a class="btn btn--primary" href="#stories-library">Browse Stories</a>
-        <a class="btn btn--secondary" href="./characters.html">Meet Characters</a>
-        <a class="btn btn--ghost" href="./lore.html">Explore Universe Lore</a>
+      <div class="toolbar">
+        <a class="btn btn--primary btn--lg" href="#stories-library">Browse Stories</a>
+        <a class="btn btn--secondary btn--lg" href="./characters.html">Characters</a>
+        <a class="btn btn--secondary btn--lg" href="./lore.html">Universe Lore</a>
       </div>
     </section>
 
     <div id="home-alert" class="alert" role="alert" hidden style="margin-bottom: var(--space-6);"></div>
 
-    <!-- Published Universes Overview -->
-    <section id="universes-section" class="stack-md" hidden style="margin-bottom: var(--space-12);">
+    <section id="universes-section" class="stack-md" hidden style="margin-bottom: var(--space-10);">
       <div class="section-header">
         <div>
           <div class="card__eyebrow">Worlds</div>
           <h2 style="margin: 0;">Published Universes</h2>
         </div>
-        <a class="btn btn--ghost btn--sm" href="./lore.html">View Lore &amp; Clues &rarr;</a>
+        <a class="btn btn--ghost btn--sm" href="./lore.html">Explore Lore &amp; Clues &rarr;</a>
       </div>
       <div id="public-universes-grid" class="grid-2"></div>
     </section>
 
-    <!-- Published Story Library -->
     <section id="stories-library" class="stack-md">
       <div class="section-header">
         <div>

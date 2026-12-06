@@ -1,58 +1,99 @@
 /**
- * Universe Studio — Shared Authenticated Studio Shell
- * Handles auth verification, consistent sidebar navigation, mobile drawer, and sign-out.
+ * Universe Studio — Persistent Studio Shell & Zero-Reload Navigation
  */
 
 import { appUrl } from '../config.js';
 import { requireAuth, signOut } from '../services/auth.js';
+import { clearAllStudioCache } from '../services/studio-cache.js';
 import { escapeHtml, qs, setButtonLoading } from './dom.js';
-import { showToast } from './modals.js';
+import { confirmAction, showToast } from './modals.js';
+import { bindThemeToggles } from './theme.js';
 
 const NAV_GROUPS = [
   {
     section: 'Workspace',
     items: [
-      { id: 'dashboard', label: 'Dashboard', href: 'studio/index.html' },
-      { id: 'universes', label: 'Universes', href: 'studio/universes.html' },
-      { id: 'stories', label: 'Stories & Episodes', href: 'studio/stories.html' },
-      { id: 'editor', label: 'Episode Editor', href: 'studio/editor.html' }
+      { route: 'dashboard', label: 'Dashboard' },
+      { route: 'universes', label: 'Universes' },
+      { route: 'stories', label: 'Stories & Seasons' },
+      { route: 'episodes', label: 'Episodes' },
+      { route: 'editor', label: 'Markdown Editor' }
     ]
   },
   {
     section: 'Lore & Continuity',
     items: [
-      { id: 'characters', label: 'Characters', href: 'studio/characters.html' },
-      { id: 'clues', label: 'Mystery & Clues', href: 'studio/clues.html' },
-      { id: 'connections', label: 'Connections', href: 'studio/connections.html' }
-    ]
-  },
-  {
-    section: 'Public View',
-    items: [
-      { id: 'public', label: 'Public Website', href: 'index.html' }
+      { route: 'characters', label: 'Characters' },
+      { route: 'clues', label: 'Mystery & Clues' },
+      { route: 'connections', label: 'Connections' }
     ]
   }
 ];
 
-function renderNavHtml(activeNav) {
-  return NAV_GROUPS.map((group) => {
+let beforeLeaveCheck = null;
+
+/**
+ * Registers an optional guard (e.g. unsaved editor changes) before switching routes.
+ * @param {(() => boolean) | null} fn
+ */
+export function setRouteLeaveGuard(fn) {
+  beforeLeaveCheck = fn;
+}
+
+export function parseStudioHash() {
+  const raw = window.location.hash.replace(/^#\/?/, '');
+  const [routePart, queryPart] = raw.split('?');
+  const route = routePart || 'dashboard';
+  const params = new URLSearchParams(queryPart || '');
+  return { route, params };
+}
+
+export function navigateStudio(route, queryObj = {}) {
+  const search = new URLSearchParams();
+  Object.entries(queryObj).forEach(([key, val]) => {
+    if (val !== null && val !== undefined && val !== '') {
+      search.set(key, String(val));
+    }
+  });
+  const qsString = search.toString();
+  const nextHash = `#/${route}${qsString ? `?${qsString}` : ''}`;
+  if (window.location.hash === nextHash) {
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  } else {
+    window.location.hash = nextHash;
+  }
+}
+
+export function setActiveNav(route) {
+  const sidebar = qs('#studio-sidebar');
+  if (!sidebar) return;
+
+  sidebar.querySelectorAll('.studio-nav [data-route]').forEach((link) => {
+    const isActive = link.dataset.route === route;
+    link.classList.toggle('studio-nav__link--active', isActive);
+    if (isActive) {
+      link.setAttribute('aria-current', 'page');
+    } else {
+      link.removeAttribute('aria-current');
+    }
+  });
+}
+
+export function setTopbar({ title, actionsHtml = '' }) {
+  const titleEl = qs('#studio-page-title');
+  const actionsEl = qs('#studio-topbar-actions');
+  if (titleEl) titleEl.textContent = title;
+  if (actionsEl) actionsEl.innerHTML = actionsHtml;
+}
+
+function renderSidebarHtml(email) {
+  const groupsHtml = NAV_GROUPS.map((group) => {
     const linksHtml = group.items
-      .map((item) => {
-        if (!item.href) {
-          return `
-            <span class="studio-nav__link studio-nav__link--disabled" aria-disabled="true">
-              <span>${escapeHtml(item.label)}</span>
-              <span class="badge badge--info">${escapeHtml(item.badge || 'Soon')}</span>
-            </span>
-          `;
-        }
-        const activeClass = item.id === activeNav ? ' studio-nav__link--active' : '';
-        return `
-          <a class="studio-nav__link${activeClass}" href="${appUrl(item.href)}">
-            <span>${escapeHtml(item.label)}</span>
-          </a>
-        `;
-      })
+      .map((item) => `
+        <a class="studio-nav__link" href="#/${escapeHtml(item.route)}" data-route="${escapeHtml(item.route)}">
+          <span>${escapeHtml(item.label)}</span>
+        </a>
+      `)
       .join('');
 
     return `
@@ -60,6 +101,36 @@ function renderNavHtml(activeNav) {
       ${linksHtml}
     `;
   }).join('');
+
+  return `
+    <div>
+      <a class="brand" href="#/dashboard" style="padding: 4px 6px;">
+        <span class="brand__mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-24 12 12)"/>
+          </svg>
+        </span>
+        <span>Universe Studio</span>
+      </a>
+      <nav class="studio-nav" aria-label="Studio navigation">
+        ${groupsHtml}
+        <div class="studio-nav__section">Public</div>
+        <a class="studio-nav__link" href="${appUrl('index.html')}">
+          <span>Public Website</span>
+        </a>
+      </nav>
+    </div>
+    <div class="studio-user-box">
+      <div>
+        <div class="form-hint">Signed in as</div>
+        <div class="studio-user-box__email">${escapeHtml(email || 'Owner')}</div>
+      </div>
+      <button type="button" id="signout-btn" class="btn btn--secondary btn--sm btn--block">
+        Sign out
+      </button>
+    </div>
+  `;
 }
 
 function setupMobileSidebar() {
@@ -70,6 +141,13 @@ function setupMobileSidebar() {
   toggleBtn.addEventListener('click', () => {
     const isOpen = sidebar.classList.toggle('is-open');
     toggleBtn.setAttribute('aria-expanded', String(isOpen));
+  });
+
+  sidebar.addEventListener('click', (event) => {
+    if (event.target.closest('a') && sidebar.classList.contains('is-open')) {
+      sidebar.classList.remove('is-open');
+      toggleBtn.setAttribute('aria-expanded', 'false');
+    }
   });
 
   document.addEventListener('click', (event) => {
@@ -85,67 +163,66 @@ function setupMobileSidebar() {
 }
 
 /**
- * Verifies authentication and mounts the shared Studio shell.
- * @param {object} options
- * @param {string} options.activeNav
- * @param {string} options.pageTitle
- * @returns {Promise<import('@supabase/supabase-js').User | null>}
+ * Authenticates ONCE, mounts the persistent sidebar, and handles instant SPA view switching.
+ * @param {(route: string, params: URLSearchParams) => Promise<void>} onRouteChange
  */
-export async function initStudioShell({ activeNav, pageTitle }) {
+export async function bootStudioShell(onRouteChange) {
+  bindThemeToggles();
   const user = await requireAuth();
-  if (!user) return null;
+  if (!user) return;
 
   const sidebar = qs('#studio-sidebar');
-  if (sidebar) {
-    sidebar.innerHTML = `
-      <div>
-        <a class="brand" href="${appUrl('studio/index.html')}">
-          <span class="brand__mark" aria-hidden="true">U</span>
-          <span>Universe Studio</span>
-        </a>
-        <nav class="studio-nav" aria-label="Studio navigation">
-          ${renderNavHtml(activeNav)}
-        </nav>
-      </div>
-      <div class="studio-user-box">
-        <div>
-          <div class="form-hint">Signed in as</div>
-          <div class="studio-user-box__email">${escapeHtml(user.email || 'Authenticated User')}</div>
-        </div>
-        <button type="button" id="signout-btn" class="btn btn--secondary btn--sm btn--block">
-          Sign Out
-        </button>
-      </div>
-    `;
-  }
+  sidebar.innerHTML = renderSidebarHtml(user.email);
 
-  const titleEl = qs('#studio-page-title');
-  if (titleEl) {
-    titleEl.textContent = pageTitle;
-  }
-
-  const loader = qs('#auth-gate-loader');
-  const shell = qs('#studio-shell');
-  if (loader) loader.hidden = true;
-  if (shell) shell.hidden = false;
+  qs('#auth-gate-loader').hidden = true;
+  qs('#studio-shell').hidden = false;
 
   setupMobileSidebar();
 
   const signoutBtn = qs('#signout-btn');
-  if (signoutBtn) {
-    signoutBtn.addEventListener('click', async () => {
-      setButtonLoading(signoutBtn, true, 'Signing out...');
-      try {
-        await signOut();
-        showToast('Signed out', 'info');
-        window.location.replace(appUrl('auth/login.html?reason=signed_out'));
-      } catch (err) {
-        console.error('Sign out failed:', err);
-        showToast('Could not sign out cleanly. Try again.', 'error');
-        setButtonLoading(signoutBtn, false);
+  signoutBtn.addEventListener('click', async () => {
+    setButtonLoading(signoutBtn, true, 'Signing out...');
+    try {
+      clearAllStudioCache();
+      await signOut();
+      showToast('Signed out', 'info');
+      window.location.replace(appUrl('auth/login.html?reason=signed_out'));
+    } catch {
+      showToast('Could not sign out cleanly. Try again.', 'error');
+      setButtonLoading(signoutBtn, false);
+    }
+  });
+
+  let currentHash = window.location.hash || '#/dashboard';
+  let revertingHash = false;
+
+  async function dispatchRoute() {
+    if (revertingHash) {
+      revertingHash = false;
+      return;
+    }
+
+    if (beforeLeaveCheck && beforeLeaveCheck()) {
+      const leave = await confirmAction({
+        title: 'Discard unsaved changes?',
+        message: 'You have unsaved edits in the editor. Leave without saving?',
+        confirmLabel: 'Leave Editor',
+        variant: 'danger'
+      });
+      if (!leave) {
+        revertingHash = true;
+        window.location.hash = currentHash;
+        return;
       }
-    });
+      setRouteLeaveGuard(null);
+    }
+
+    currentHash = window.location.hash || '#/dashboard';
+    const { route, params } = parseStudioHash();
+    setActiveNav(route);
+    await onRouteChange(route, params, user);
   }
 
-  return user;
+  window.addEventListener('hashchange', dispatchRoute);
+  await dispatchRoute();
 }

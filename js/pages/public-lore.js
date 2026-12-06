@@ -144,7 +144,7 @@ function renderConnections(universeId) {
 }
 
 async function init() {
-  await initPublicShell('lore');
+  initPublicShell('lore');
 
   const requestedUniverse = new URLSearchParams(window.location.search).get('universe');
 

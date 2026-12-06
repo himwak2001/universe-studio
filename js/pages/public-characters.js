@@ -25,6 +25,15 @@ function renderProfileField(label, value) {
   `;
 }
 
+function initialsFor(name) {
+  return String(name || '?')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || '')
+    .join('') || '?';
+}
+
 function renderCharacters() {
   const container = qs('#public-characters-list');
   const universeId = qs('#pub-char-universe').value;
@@ -72,10 +81,13 @@ function renderCharacters() {
       return `
         <article class="card stack-sm">
           <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-3);">
-            <div>
-              <div class="card__eyebrow">${escapeHtml(universe?.title || 'Universe')}</div>
-              <h2 class="card__title" style="margin-bottom: var(--space-1);">${escapeHtml(ch.name)}</h2>
-              ${ch.role_title ? `<div class="muted" style="font-size: var(--text-sm);">${escapeHtml(ch.role_title)}</div>` : ''}
+            <div style="display: flex; align-items: center; gap: var(--space-3);">
+              <div class="avatar-badge" aria-hidden="true">${escapeHtml(initialsFor(ch.name))}</div>
+              <div>
+                <div class="card__eyebrow">${escapeHtml(universe?.title || 'Universe')}</div>
+                <h2 class="card__title" style="margin-bottom: 2px;">${escapeHtml(ch.name)}</h2>
+                ${ch.role_title ? `<div class="muted" style="font-size: var(--text-sm);">${escapeHtml(ch.role_title)}</div>` : ''}
+              </div>
             </div>
             ${storyLinks ? `<div class="toolbar">${storyLinks}</div>` : ''}
           </div>
@@ -89,7 +101,7 @@ function renderCharacters() {
 }
 
 async function init() {
-  await initPublicShell('characters');
+  initPublicShell('characters');
 
   try {
     const [universes, stories, characters] = await Promise.all([

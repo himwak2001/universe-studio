@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Read Episode — Universe Studio</title>
   <meta name="description" content="Read published episode on Universe Studio.">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://vgwbmhspsfumsbkdvxcr.supabase.co" crossorigin>
   <link rel="stylesheet" href="./css/tokens.css">
   <link rel="stylesheet" href="./css/base.css">
   <link rel="stylesheet" href="./css/components.css">
@@ -19,7 +21,7 @@
 
     <div id="episode-loading" class="card muted">Loading episode...</div>
 
-    <article id="episode-article" hidden>
+    <article id="episode-article" class="reader-paper" hidden>
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="./index.html">Stories</a>
         <span>/</span>

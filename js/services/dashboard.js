@@ -1,75 +1,47 @@
 /**
- * Universe Studio — Dashboard Aggregation Service
+ * Universe Studio — Optimized Dashboard Aggregation Service
+ * Reuses cached Studio collections to minimize database round-trips.
  */
 
 import { mapDbError, requireClient } from './db-helpers.js';
+import { listEpisodesWithStories } from './episodes.js';
+import { listStories } from './stories.js';
+import { getCached } from './studio-cache.js';
+import { listUniverses } from './universes.js';
 
-export async function getDashboardData() {
+async function countAllSeasons() {
   const client = requireClient();
+  const { count, error } = await client
+    .from('seasons')
+    .select('id', { count: 'exact', head: true });
+  if (error) throw mapDbError(error, 'Failed to count seasons.');
+  return count ?? 0;
+}
 
-  const [
-    universesCount,
-    storiesCount,
-    seasonsCount,
-    episodesTotal,
-    episodesDraft,
-    episodesPublished,
-    recentEpisodes,
-    recentStories,
-    recentUniverses
-  ] = await Promise.all([
-    client.from('universes').select('id', { count: 'exact', head: true }),
-    client.from('stories').select('id', { count: 'exact', head: true }),
-    client.from('seasons').select('id', { count: 'exact', head: true }),
-    client.from('episodes').select('id', { count: 'exact', head: true }),
-    client.from('episodes').select('id', { count: 'exact', head: true }).eq('status', 'DRAFT'),
-    client.from('episodes').select('id', { count: 'exact', head: true }).eq('status', 'PUBLISHED'),
-    client
-      .from('episodes')
-      .select('id, title, episode_number, status, updated_at, story_id, stories(title)')
-      .order('updated_at', { ascending: false })
-      .limit(5),
-    client
-      .from('stories')
-      .select('id, title, status, updated_at, universes(title)')
-      .order('updated_at', { ascending: false })
-      .limit(4),
-    client
-      .from('universes')
-      .select('id, title, status, updated_at')
-      .order('updated_at', { ascending: false })
-      .limit(3)
+export async function getDashboardData({ force = false } = {}) {
+  const [universes, stories, episodes, seasonsCount] = await Promise.all([
+    getCached('universes', listUniverses, { force }),
+    getCached('stories', () => listStories(), { force }),
+    getCached('episodes_all', listEpisodesWithStories, { force }),
+    getCached('seasons_count', countAllSeasons, { force })
   ]);
 
-  const firstError = [
-    universesCount.error,
-    storiesCount.error,
-    seasonsCount.error,
-    episodesTotal.error,
-    episodesDraft.error,
-    episodesPublished.error,
-    recentEpisodes.error,
-    recentStories.error,
-    recentUniverses.error
-  ].find(Boolean);
-
-  if (firstError) {
-    throw mapDbError(firstError, 'Failed to load dashboard metrics.');
-  }
+  const draftEpisodes = episodes.filter((e) => e.status === 'DRAFT').length;
+  const publishedEpisodes = episodes.filter((e) => e.status === 'PUBLISHED').length;
 
   return {
     counts: {
-      universes: universesCount.count ?? 0,
-      stories: storiesCount.count ?? 0,
-      seasons: seasonsCount.count ?? 0,
-      episodes: episodesTotal.count ?? 0,
-      draftEpisodes: episodesDraft.count ?? 0,
-      publishedEpisodes: episodesPublished.count ?? 0
+      universes: universes.length,
+      stories: stories.length,
+      seasons: seasonsCount,
+      episodes: episodes.length,
+      draftEpisodes,
+      publishedEpisodes
     },
     recent: {
-      episodes: recentEpisodes.data ?? [],
-      stories: recentStories.data ?? [],
-      universes: recentUniverses.data ?? []
+      episodes: [...episodes].sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at)).slice(0, 5),
+      stories: [...stories].sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at)).slice(0, 4),
+      universes: [...universes].sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at)).slice(0, 3)
     }
   };
 }

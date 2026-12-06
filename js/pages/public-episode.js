@@ -21,7 +21,7 @@ function showUnavailable() {
 }
 
 async function init() {
-  await initPublicShell('stories');
+  initPublicShell('stories');
 
   const episodeId = new URLSearchParams(window.location.search).get('id');
   if (!episodeId) {

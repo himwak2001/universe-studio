@@ -18,7 +18,6 @@ function renderUniverses() {
     return;
   }
 
-  // Personalize the hero when a single published universe is featured
   if (state.universes.length === 1) {
     const primary = state.universes[0];
     qs('#hero-title').textContent = primary.title;
@@ -33,7 +32,7 @@ function renderUniverses() {
       <article class="card card--interactive">
         <div class="card__eyebrow">Published Universe</div>
         <h3 class="card__title">${escapeHtml(u.title)}</h3>
-        ${u.tagline ? `<p style="color: var(--color-cyan); font-size: var(--text-sm); margin-bottom: var(--space-2);">${escapeHtml(u.tagline)}</p>` : ''}
+        ${u.tagline ? `<p style="color: var(--color-accent); font-size: var(--text-sm); font-weight: 500; margin-bottom: var(--space-2);">${escapeHtml(u.tagline)}</p>` : ''}
         <p class="muted" style="margin-bottom: var(--space-4);">
           ${escapeHtml(u.description || 'Explore stories, characters, and lore from this universe.')}
         </p>
@@ -107,7 +106,7 @@ function renderStories() {
 }
 
 async function init() {
-  await initPublicShell('stories');
+  initPublicShell('stories');
 
   try {
     const [universes, stories] = await Promise.all([

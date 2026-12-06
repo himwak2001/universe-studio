@@ -37,4 +37,5 @@ Then open the URL printed in your terminal (typically `http://localhost:3000`).
 ## Current Status
 
 - **Phase 1 (Done):** Repository, design system, subpath-safe routing, GitHub Pages deployment, PostgreSQL schema (8 tables, RLS, 7 `public_*` views).
-- **Phase 2 (Active):** Authentication (sign in, owner setup, logout, forgot/reset password), protected Studio guard, and live authenticated vs. anonymous RLS verification.
+- **Phase 2 (Done):** Authentication, protected Studio route guard, password reset, and live RLS verification.
+- **Phase 3 (Active):** Core Studio — Dashboard KPIs, Universe CRUD/archiving, Story Library, Season management, and Episode creation/ordering.

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Studio Dashboard — Universe Studio</title>
+  <title>Dashboard — Universe Studio</title>
   <meta name="description" content="Private authenticated creative workspace for Universe Studio.">
   <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/base.css">
@@ -11,7 +11,6 @@
   <link rel="stylesheet" href="../css/studio.css">
 </head>
 <body>
-  <!-- Shown only while verifying authentication; prevents flashing private UI -->
   <div id="auth-gate-loader" class="auth-gate-loader">
     <div class="stack-sm">
       <span class="spinner" aria-hidden="true"></span>
@@ -19,65 +18,8 @@
     </div>
   </div>
 
-  <!-- Protected Studio Workspace (hidden until requireAuth succeeds) -->
   <div id="studio-shell" class="studio-shell" hidden>
-    <aside id="studio-sidebar" class="studio-sidebar" aria-label="Studio navigation">
-      <div>
-        <a class="brand" href="./index.html">
-          <span class="brand__mark" aria-hidden="true">U</span>
-          <span>Universe Studio</span>
-        </a>
-
-        <nav class="studio-nav">
-          <div class="studio-nav__section">Workspace</div>
-          <a class="studio-nav__link studio-nav__link--active" href="./index.html">
-            <span>Dashboard</span>
-            <span class="badge badge--success">Live</span>
-          </a>
-          <span class="studio-nav__link studio-nav__link--disabled" aria-disabled="true">
-            <span>Universes</span>
-            <span class="badge badge--info">Phase 3</span>
-          </span>
-          <span class="studio-nav__link studio-nav__link--disabled" aria-disabled="true">
-            <span>Stories &amp; Seasons</span>
-            <span class="badge badge--info">Phase 3</span>
-          </span>
-          <span class="studio-nav__link studio-nav__link--disabled" aria-disabled="true">
-            <span>Episode Editor</span>
-            <span class="badge badge--info">Phase 4</span>
-          </span>
-
-          <div class="studio-nav__section">Lore &amp; Continuity</div>
-          <span class="studio-nav__link studio-nav__link--disabled" aria-disabled="true">
-            <span>Characters</span>
-            <span class="badge badge--info">Phase 5</span>
-          </span>
-          <span class="studio-nav__link studio-nav__link--disabled" aria-disabled="true">
-            <span>Mystery &amp; Clues</span>
-            <span class="badge badge--info">Phase 5</span>
-          </span>
-          <span class="studio-nav__link studio-nav__link--disabled" aria-disabled="true">
-            <span>Connections</span>
-            <span class="badge badge--info">Phase 5</span>
-          </span>
-
-          <div class="studio-nav__section">Public View</div>
-          <a class="studio-nav__link" href="../index.html">
-            <span>Public Website</span>
-          </a>
-        </nav>
-      </div>
-
-      <div class="studio-user-box">
-        <div>
-          <div class="form-hint">Signed in as</div>
-          <div id="studio-user-email" class="studio-user-box__email">Loading...</div>
-        </div>
-        <button type="button" id="signout-btn" class="btn btn--secondary btn--sm btn--block">
-          Sign Out
-        </button>
-      </div>
-    </aside>
+    <aside id="studio-sidebar" class="studio-sidebar" aria-label="Studio navigation"></aside>
 
     <div class="studio-workspace">
       <header class="studio-topbar">
@@ -85,71 +27,111 @@
           <button type="button" id="mobile-nav-toggle" class="btn btn--secondary btn--sm studio-mobile-toggle" aria-expanded="false" aria-controls="studio-sidebar">
             Menu
           </button>
-          <div>
-            <h1 style="font-size: var(--text-xl); margin: 0;">Studio Access &amp; Security</h1>
-          </div>
+          <h1 id="studio-page-title" style="font-size: var(--text-xl); margin: 0;">Dashboard</h1>
         </div>
-        <span class="badge badge--success">Authenticated Session</span>
+        <div class="toolbar">
+          <a class="btn btn--secondary btn--sm" href="./universes.html">+ Universe</a>
+          <a class="btn btn--primary btn--sm" href="./stories.html">+ Story / Episode</a>
+        </div>
       </header>
 
       <main class="studio-content stack-lg">
+        <div id="dashboard-alert" class="alert" role="alert" hidden></div>
+
+        <!-- KPI Metrics -->
+        <section aria-label="Workspace metrics">
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-card__label">Total Universes</div>
+              <div id="stat-universes" class="stat-card__value">-</div>
+              <div class="stat-card__hint">Creative worlds</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-card__label">Total Stories</div>
+              <div id="stat-stories" class="stat-card__value">-</div>
+              <div class="stat-card__hint">Across all universes</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-card__label">Total Seasons</div>
+              <div id="stat-seasons" class="stat-card__value">-</div>
+              <div class="stat-card__hint">Structured arcs</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-card__label">Total Episodes</div>
+              <div id="stat-episodes" class="stat-card__value">-</div>
+              <div class="stat-card__hint">All statuses</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-card__label">Draft Episodes</div>
+              <div id="stat-drafts" class="stat-card__value">-</div>
+              <div class="stat-card__hint">Work in progress</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-card__label">Published Episodes</div>
+              <div id="stat-published" class="stat-card__value">-</div>
+              <div class="stat-card__hint">Live on public portal</div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Quick Actions & Recent Activity -->
         <section class="grid-2">
           <article class="card">
-            <div class="card__eyebrow">Session Guard</div>
-            <h2 class="card__title">Owner Identity</h2>
-            <p class="muted">
-              This page verified your active JWT with Supabase Auth before rendering the Studio workspace.
-            </p>
-            <ul class="status-list">
-              <li class="status-list__item">
-                <span class="muted">Account Email</span>
-                <code id="detail-user-email">-</code>
-              </li>
-              <li class="status-list__item">
-                <span class="muted">Owner UUID</span>
-                <code id="detail-user-id">-</code>
-              </li>
-              <li class="status-list__item">
-                <span class="muted">Session Status</span>
-                <span class="badge badge--success">Verified</span>
-              </li>
-            </ul>
+            <div class="card__eyebrow">Quick Actions</div>
+            <h2 class="card__title">Workspace Shortcuts</h2>
+            <p class="muted">Jump straight into building your universe hierarchy.</p>
+            <div class="item-list">
+              <a class="item-row" href="./universes.html?action=new">
+                <div class="item-row__main">
+                  <div class="item-row__title">Create a Universe</div>
+                  <div class="item-row__meta">Define world rules, description, and private notes</div>
+                </div>
+                <span class="badge badge--accent">Open</span>
+              </a>
+              <a class="item-row" href="./stories.html?action=new">
+                <div class="item-row__main">
+                  <div class="item-row__title">Create a Story</div>
+                  <div class="item-row__meta">Organize seasons and episode order inside a universe</div>
+                </div>
+                <span class="badge badge--accent">Open</span>
+              </a>
+              <a class="item-row" href="./stories.html">
+                <div class="item-row__main">
+                  <div class="item-row__title">Manage Seasons &amp; Episodes</div>
+                  <div class="item-row__meta">Add episodes, adjust ordering, and review drafts</div>
+                </div>
+                <span class="badge badge--info">Library</span>
+              </a>
+            </div>
           </article>
 
           <article class="card">
-            <div class="card__eyebrow">Next Hardening Step</div>
-            <h2 class="card__title">Lock Public Signups</h2>
-            <p class="muted">
-              Now that your owner account exists, open Supabase Dashboard &rarr; <strong>Authentication &rarr; Sign In / Providers</strong> and turn off <strong>Allow new users to sign up</strong> so strangers cannot create accounts.
-            </p>
-            <p class="muted" style="margin-bottom: 0;">
-              Once verified, we will build Universes, Stories, Seasons, and the Dashboard metrics in <strong>Phase 3</strong>.
-            </p>
+            <div class="card__eyebrow">Recently Updated</div>
+            <h2 class="card__title">Latest Edits</h2>
+            <p class="muted">Most recently modified universes, stories, and episodes.</p>
+            <div id="recent-activity-list" class="item-list">
+              <div class="muted">Loading recent edits...</div>
+            </div>
           </article>
         </section>
 
+        <!-- Compact RLS Verification Utility -->
         <section class="card">
-          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-4); margin-bottom: var(--space-4);">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-4);">
             <div>
-              <div class="card__eyebrow">Phase 2 Verification</div>
-              <h2 class="card__title">Authenticated vs. Anonymous RLS Test</h2>
+              <div class="card__eyebrow">Security Diagnostics</div>
+              <h2 class="card__title" style="margin-bottom: var(--space-1);">RLS &amp; Access Verification</h2>
               <p class="muted" style="margin-bottom: 0;">
-                Verifies live against Supabase that your signed-in session can query private tables, while an unauthenticated <code>anon</code> request is blocked from private tables and allowed only on <code>public_*</code> views.
+                Run live authenticated vs. anonymous database checks anytime.
               </p>
             </div>
-            <button type="button" id="run-rls-test-btn" class="btn btn--primary">
+            <button type="button" id="run-rls-test-btn" class="btn btn--secondary btn--sm">
               Run RLS Verification
             </button>
           </div>
 
-          <div id="rls-test-alert" class="alert" role="status" hidden style="margin-bottom: var(--space-4);"></div>
-
-          <ul id="rls-results-list" class="status-list">
-            <li class="status-list__item">
-              <span class="muted">Click "Run RLS Verification" to execute live authenticated and anonymous checks.</span>
-              <span class="badge badge--info">Ready</span>
-            </li>
-          </ul>
+          <div id="rls-test-alert" class="alert" role="status" hidden style="margin-top: var(--space-4);"></div>
+          <ul id="rls-results-list" class="status-list" hidden style="margin-top: var(--space-4);"></ul>
         </section>
       </main>
     </div>

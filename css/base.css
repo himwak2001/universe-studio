@@ -78,6 +78,23 @@ code {
   border: 0;
 }
 
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: var(--space-3);
+  z-index: 100;
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-hover);
+  color: #ffffff;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  left: var(--space-4);
+}
+
 .container {
   width: 100%;
   max-width: var(--container-max);

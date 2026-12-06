@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Characters — Universe Studio</title>
+  <meta name="description" content="Explore published character profiles across the fictional universe.">
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/public.css">
+</head>
+<body>
+  <header id="public-header" class="site-header"></header>
+
+  <main id="main-content" class="container" style="padding-block: var(--space-10);">
+    <section class="stack-sm" style="margin-bottom: var(--space-8);">
+      <div class="card__eyebrow">Dramatis Personae</div>
+      <h1 style="font-size: clamp(1.75rem, 3.5vw, var(--text-3xl)); margin-bottom: var(--space-2);">
+        Published Characters
+      </h1>
+      <p class="muted" style="max-width: 60ch;">
+        Character profiles explicitly published for readers. Private notes and unrevealed secrets remain protected.
+      </p>
+    </section>
+
+    <div id="public-chars-alert" class="alert" role="alert" hidden style="margin-bottom: var(--space-6);"></div>
+
+    <div class="toolbar" style="margin-bottom: var(--space-6);">
+      <select id="pub-char-universe" class="form-select" style="width: auto;" aria-label="Filter characters by universe">
+        <option value="">All Universes</option>
+      </select>
+      <input id="pub-char-search" class="form-input" type="search" style="width: 240px;" placeholder="Search characters..." aria-label="Search characters">
+    </div>
+
+    <div id="public-characters-list" class="stack-md">
+      <div class="card muted">Loading public character profiles...</div>
+    </div>
+  </main>
+
+  <footer id="public-footer" class="site-footer"></footer>
+
+  <script type="module" src="./js/pages/public-characters.js"></script>
+</body>
+</html>

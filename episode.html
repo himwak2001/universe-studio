@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Read Episode — Universe Studio</title>
+  <meta name="description" content="Read published episode on Universe Studio.">
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/markdown.css">
+  <link rel="stylesheet" href="./css/public.css">
+</head>
+<body>
+  <header id="public-header" class="site-header"></header>
+
+  <main id="main-content" class="container reader-container">
+    <div id="episode-alert" class="alert" role="alert" hidden></div>
+
+    <div id="episode-loading" class="card muted">Loading episode...</div>
+
+    <article id="episode-article" hidden>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="./index.html">Stories</a>
+        <span>/</span>
+        <a id="ep-story-link" href="./index.html">Story</a>
+        <span>/</span>
+        <span id="ep-crumb-label">Episode</span>
+      </nav>
+
+      <header class="reader-header">
+        <h1 id="ep-title" class="reader-title"></h1>
+        <div class="reader-meta">
+          <span id="ep-season-ep"></span>
+          <span>&middot;</span>
+          <span id="ep-word-count"></span>
+          <span>&middot;</span>
+          <span id="ep-read-time"></span>
+          <span id="ep-published-at"></span>
+        </div>
+        <p id="ep-summary" class="reader-summary" hidden></p>
+      </header>
+
+      <div id="ep-body" class="markdown-body"></div>
+
+      <nav class="reader-pager" aria-label="Episode navigation">
+        <a id="ep-prev-link" class="btn btn--secondary" href="./index.html" hidden>&larr; Previous Episode</a>
+        <a id="ep-back-story-btn" class="btn btn--ghost" href="./index.html">All Episodes</a>
+        <a id="ep-next-link" class="btn btn--primary" href="./index.html" hidden>Next Episode &rarr;</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer id="public-footer" class="site-footer"></footer>
+
+  <script type="module" src="./js/pages/public-episode.js"></script>
+</body>
+</html>

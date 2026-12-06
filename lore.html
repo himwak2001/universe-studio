@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Universe Lore &amp; Mysteries — Universe Studio</title>
+  <meta name="description" content="Explore published universe lore, world rules, revealed mysteries, and public connections.">
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/public.css">
+</head>
+<body>
+  <header id="public-header" class="site-header"></header>
+
+  <main id="main-content" class="container" style="padding-block: var(--space-10);">
+    <section class="stack-sm" style="margin-bottom: var(--space-8);">
+      <div class="card__eyebrow">Canon &amp; Archive</div>
+      <h1 style="font-size: clamp(1.75rem, 3.5vw, var(--text-3xl)); margin-bottom: var(--space-2);">
+        Universe Lore, Clues &amp; Connections
+      </h1>
+      <p class="muted" style="max-width: 64ch;">
+        Explore published world rules, known mysteries, and cross-story threads. Unrevealed clue meanings remain hidden until canonically revealed.
+      </p>
+    </section>
+
+    <div id="public-lore-alert" class="alert" role="alert" hidden style="margin-bottom: var(--space-6);"></div>
+
+    <div class="toolbar" style="margin-bottom: var(--space-6);">
+      <select id="pub-lore-universe" class="form-select" style="width: auto;" aria-label="Filter lore by universe">
+        <option value="">All Published Universes</option>
+      </select>
+    </div>
+
+    <div class="stack-lg">
+      <section class="stack-md">
+        <h2 style="margin: 0;">Published Worlds &amp; Rules</h2>
+        <div id="lore-universes-list" class="stack-md">
+          <div class="card muted">Loading universe lore...</div>
+        </div>
+      </section>
+
+      <section class="stack-md">
+        <h2 style="margin: 0;">Mystery &amp; Clue Archive</h2>
+        <div id="lore-clues-list" class="stack-md"></div>
+      </section>
+
+      <section class="stack-md">
+        <h2 style="margin: 0;">Public Story Connections</h2>
+        <div id="lore-connections-list" class="stack-md"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="public-footer" class="site-footer"></footer>
+
+  <script type="module" src="./js/pages/public-lore.js"></script>
+</body>
+</html>

@@ -4,40 +4,52 @@ A personal creative studio and public reading platform for building, organizing,
 
 ## Architecture Overview
 
-- **Frontend:** Vanilla HTML5, CSS3, ES6+ JavaScript Modules (zero framework, zero build step)
-- **Backend / Auth / DB / Storage:** Supabase (PostgreSQL + Row Level Security + Auth + Storage)
-- **Hosting & CI/CD:** GitHub Pages via GitHub Actions
+- **Frontend:** Vanilla HTML5, CSS3, ES6+ JavaScript Modules (zero frontend framework, zero build step)
+- **Backend / Auth / DB:** Supabase (PostgreSQL + Row Level Security + Auth)
+- **Markdown & Security:** CodeMirror 5 (`5.65.18`), `marked@15`, `DOMPurify@3`
+- **Hosting & CI/CD:** GitHub Pages via GitHub Actions (`.github/workflows/deploy.yml`)
 
-## Project Structure
+## Application Routes
 
-- `index.html` — Public Universe landing page
-- `auth/` — Login, password reset request, and recovery completion pages
-- `studio/` — Authenticated Private Studio workspace
-- `css/` — Design system tokens (`tokens.css`), base styles (`base.css`), components (`components.css`), and Studio layout (`studio.css`)
-- `js/` — Configuration (`config.js`), services (`supabase.js`, `auth.js`), utilities (`dom.js`, `modals.js`), and page controllers
-- `supabase/migrations/` — Version-controlled PostgreSQL schema, public views, and RLS policies
-- `.github/workflows/deploy.yml` — Static deployment workflow for GitHub Pages
+### Public Universe Website (Read-Only via `public_*` views)
+- `index.html` — Public Homepage, Published Universes, and Story Library
+- `story.html?id=<uuid>` — Story Details, Published Seasons, Episode Index & Story Connections
+- `episode.html?id=<uuid>` — Distraction-free Markdown Episode Reader with Previous/Next navigation
+- `characters.html` — Published Character Profiles
+- `lore.html` — Published Universe Lore, World Rules, Mystery/Clue Archive & Public Connections
+
+### Authentication
+- `auth/login.html` — Sign In, Forgot Password, and Initial Owner Account setup
+- `auth/reset-password.html` — Password Recovery completion
+
+### Private Studio (Authenticated via `requireAuth()`)
+- `studio/index.html` — Studio Dashboard (KPIs, Quick Actions, Recent Edits, Live RLS Diagnostics)
+- `studio/universes.html` — Universe CRUD, Archiving, World Rules & Private Notes
+- `studio/stories.html` — Story Library, Season Management & Episode Ordering
+- `studio/editor.html` — Split-screen Markdown Episode Editor, Live Sanitized Preview, Autosave, Revision History & Publish Workflow
+- `studio/characters.html` — Character Roster, Appearances, Associated Stories & Private Notes
+- `studio/clues.html` — Mystery & Clue Registry (`CLUE-001`, Reveal Status, Protected Actual Meaning)
+- `studio/connections.html` — Cross-Story Universe Connections & Private Explanations
+
+## Security Architecture
+
+1. **Row Level Security & Privilege Hardening (`supabase/migrations/001_initial_schema.sql`):**
+   - All 8 base tables (`universes`, `stories`, `seasons`, `episodes`, `story_revisions`, `characters`, `clues`, `universe_connections`) have RLS enabled and `REVOKE ALL ... FROM anon`.
+   - Authenticated owners can access/modify only rows where `owner_id = auth.uid()` (with parent ownership checks).
+   - Anonymous visitors and public pages query **only** the 7 `public_*` database views, which omit `private_notes`, `continuity_notes`, `intended_revelation`, `private_explanation`, and unrevealed `actual_meaning`.
+2. **XSS Prevention:** All Markdown rendered via `js/utils/markdown.js` passes through `DOMPurify` before DOM insertion.
+3. **Subpath & Open-Redirect Safety:** `js/config.js` resolves internal URLs via `import.meta.url` (`appUrl()`), and `getSafeNextUrl()` validates `?next=` redirects to stay within the application origin and base path.
 
 ## Local Development
 
-Because this project uses native ES Modules (`<script type="module">`), serve it over HTTP rather than opening files directly with `file://`:
+Serve the repository over HTTP (required for ES Modules). `serve.json` keeps `.html` extensions intact so query parameters (`?id=...`) are preserved:
 
 ```powershell
 npx serve .
 ```
 
-Then open the URL printed in your terminal (typically `http://localhost:3000`).
+*(Alternative: `npx http-server . -p 3000 -c-1`)*
 
-## Security Rules
+## Project Status
 
-- **Never** commit `service_role` keys, database passwords, or `.env` files.
-- Only the Supabase **publishable / anon key** is used in client-side `js/config.js`.
-- All private data protection is enforced in PostgreSQL via Row Level Security (RLS) and restricted `public_*` views.
-
-## Current Status
-
-- **Phase 1 (Done):** Repository, design system, subpath-safe routing, GitHub Pages deployment, PostgreSQL schema (8 tables, RLS, 7 `public_*` views).
-- **Phase 2 (Done):** Authentication, protected Studio route guard, password reset, and live RLS verification.
-- **Phase 3 (Done):** Core Studio — Dashboard KPIs, Universe CRUD/archiving, Story Library, Season management, and Episode creation/ordering.
-- **Phase 4 (Done):** Split-screen Markdown Episode Editor (CodeMirror 5), sanitized live preview (`marked` + `DOMPurify`), autosave, revision history/restore, and explicit publication workflow.
-- **Phase 5 (Active):** Lore & Continuity Studio — Character profiles, Mystery & Clue registry (with unrevealed meaning protection), and cross-story Universe Connections.
+- **Phases 1–7 Complete:** Foundation, Auth & RLS Verification, Core Studio, Markdown Editor & Revisions, Characters/Clues/Connections, Public Universe Website, and Quality/Accessibility/Documentation.

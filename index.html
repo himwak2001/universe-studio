@@ -3,100 +3,66 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Universe Studio — Original Fiction Platform</title>
-  <meta name="description" content="Explore published stories, episodes, and characters from an original fictional universe.">
+  <title>Universe Studio — Explore Original Stories</title>
+  <meta name="description" content="Explore published stories, episodes, characters, and lore from an original fictional universe.">
   <link rel="stylesheet" href="./css/tokens.css">
   <link rel="stylesheet" href="./css/base.css">
   <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/public.css">
 </head>
 <body>
-  <header class="site-header">
-    <div class="container site-header__inner">
-      <a class="brand" href="./index.html">
-        <span class="brand__mark" aria-hidden="true">U</span>
-        <span>Universe Studio</span>
-      </a>
-      <nav class="nav-links" aria-label="Primary navigation">
-        <span class="badge badge--info">Phase 2 Auth</span>
-        <a id="nav-studio-link" class="btn btn--primary btn--sm" href="./auth/login.html">Studio Sign In</a>
-      </nav>
-    </div>
-  </header>
+  <header id="public-header" class="site-header"></header>
 
-  <main class="container">
+  <main id="main-content" class="container">
     <section class="hero">
-      <div class="card__eyebrow">Public Universe Portal</div>
-      <h1 class="hero__title">Stories woven across one living universe.</h1>
-      <p class="hero__subtitle">
-        Welcome to Universe Studio. The foundation is live—ready for Supabase authentication,
-        private Markdown episode authoring, and curated public storytelling.
+      <div class="card__eyebrow">Original Fictional Universe</div>
+      <h1 id="hero-title" class="hero__title">Stories woven across one living universe.</h1>
+      <p id="hero-subtitle" class="hero__subtitle">
+        Discover independent narratives connected by shared history, characters, and unfolding mysteries.
       </p>
       <div class="hero__actions">
-        <a class="btn btn--primary" href="#system-status">Inspect Deployment Status</a>
-        <a class="btn btn--secondary" href="#roadmap">View Build Roadmap</a>
+        <a class="btn btn--primary" href="#stories-library">Browse Stories</a>
+        <a class="btn btn--secondary" href="./characters.html">Meet Characters</a>
+        <a class="btn btn--ghost" href="./lore.html">Explore Universe Lore</a>
       </div>
     </section>
 
-    <section id="system-status" class="grid-2">
-      <article class="card">
-        <div class="card__eyebrow">Environment Diagnostics</div>
-        <h2 class="card__title">Runtime &amp; Subpath Check</h2>
-        <p class="muted">
-          Verifies that ES modules, CSS tokens, and subpath-safe URLs resolve properly both locally and on GitHub Pages.
-        </p>
-        <ul class="status-list">
-          <li class="status-list__item">
-            <span class="muted">Origin</span>
-            <code id="status-origin">Checking...</code>
-          </li>
-          <li class="status-list__item">
-            <span class="muted">Detected Base Path</span>
-            <code id="status-base-path">Checking...</code>
-          </li>
-          <li class="status-list__item">
-            <span class="muted">Supabase Connection</span>
-            <span id="status-supabase" class="badge badge--warning">Checking...</span>
-          </li>
-        </ul>
-      </article>
+    <div id="home-alert" class="alert" role="alert" hidden style="margin-bottom: var(--space-6);"></div>
 
-      <article id="roadmap" class="card">
-        <div class="card__eyebrow">Dual Experience</div>
-        <h2 class="card__title">Next Milestones</h2>
-        <p class="muted">
-          Upcoming modules will roll out incrementally with strict Row Level Security separating private drafts from public lore.
-        </p>
-        <ul class="status-list">
-          <li class="status-list__item">
-            <span>Phase 1 — Schema, RLS &amp; Pages Deploy</span>
-            <span class="badge badge--success">Done</span>
-          </li>
-          <li class="status-list__item">
-            <span>Phase 2 — Protected Studio Auth &amp; RLS Test</span>
-            <span class="badge badge--success">Done</span>
-          </li>
-          <li class="status-list__item">
-            <span>Phase 3 — Dashboard, Universes, Stories &amp; Seasons</span>
-            <span class="badge badge--success">Done</span>
-          </li>
-          <li class="status-list__item">
-            <span>Phase 4 — Markdown Editor, Revisions &amp; Publishing</span>
-            <span class="badge badge--success">Done</span>
-          </li>
-          <li class="status-list__item">
-            <span>Phase 5 — Characters, Clues &amp; Connections</span>
-            <span class="badge badge--info">Active</span>
-          </li>
-        </ul>
-      </article>
+    <!-- Published Universes Overview -->
+    <section id="universes-section" class="stack-md" hidden style="margin-bottom: var(--space-12);">
+      <div class="section-header">
+        <div>
+          <div class="card__eyebrow">Worlds</div>
+          <h2 style="margin: 0;">Published Universes</h2>
+        </div>
+        <a class="btn btn--ghost btn--sm" href="./lore.html">View Lore &amp; Clues &rarr;</a>
+      </div>
+      <div id="public-universes-grid" class="grid-2"></div>
+    </section>
+
+    <!-- Published Story Library -->
+    <section id="stories-library" class="stack-md">
+      <div class="section-header">
+        <div>
+          <div class="card__eyebrow">Library</div>
+          <h2 style="margin: 0;">Published Stories</h2>
+        </div>
+        <div class="toolbar">
+          <select id="public-universe-filter" class="form-select" style="width: auto;" aria-label="Filter stories by universe">
+            <option value="">All Universes</option>
+          </select>
+          <input id="public-story-search" class="form-input" type="search" style="width: 220px;" placeholder="Search stories..." aria-label="Search published stories">
+        </div>
+      </div>
+
+      <div id="public-stories-grid" class="cards-grid">
+        <div class="card muted">Loading published stories...</div>
+      </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      Universe Studio &middot; Static Frontend + Supabase PostgreSQL
-    </div>
-  </footer>
+  <footer id="public-footer" class="site-footer"></footer>
 
   <script type="module" src="./js/pages/home.js"></script>
 </body>

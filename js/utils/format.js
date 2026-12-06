@@ -22,6 +22,10 @@ export function isValidSlug(value) {
   return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(value ?? ''));
 }
 
+export function isValidUuid(value) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value ?? ''));
+}
+
 export function formatDateTime(isoString) {
   if (!isoString) return '-';
   const date = new Date(isoString);
@@ -33,6 +37,23 @@ export function formatDateTime(isoString) {
     hour: '2-digit',
     minute: '2-digit'
   });
+}
+
+export function formatDate(isoString) {
+  if (!isoString) return '-';
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return '-';
+  return date.toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric'
+  });
+}
+
+export function estimateReadingTime(wordCount) {
+  const words = Number(wordCount) || 0;
+  const minutes = Math.max(1, Math.round(words / 200));
+  return `${minutes} min read`;
 }
 
 export function formatRelativeTime(isoString) {

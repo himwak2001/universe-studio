@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Story Details — Universe Studio</title>
+  <meta name="description" content="Browse published seasons and episodes for this story.">
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/public.css">
+</head>
+<body>
+  <header id="public-header" class="site-header"></header>
+
+  <main id="main-content" class="container" style="padding-block: var(--space-10);">
+    <div id="story-alert" class="alert" role="alert" hidden></div>
+
+    <div id="story-loading" class="card muted">Loading story...</div>
+
+    <div id="story-content" class="stack-lg" hidden>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="./index.html">Stories</a>
+        <span>/</span>
+        <span id="story-universe-name">Universe</span>
+      </nav>
+
+      <section class="card">
+        <div class="toolbar" style="margin-bottom: var(--space-3);">
+          <span id="story-genre-badge" class="badge badge--info" hidden></span>
+          <span id="story-published-date" class="form-hint"></span>
+        </div>
+        <h1 id="story-title" style="font-size: clamp(1.75rem, 3.5vw, var(--text-3xl)); margin-bottom: var(--space-3);"></h1>
+        <p id="story-synopsis" class="muted" style="font-size: var(--text-lg); max-width: 65ch; margin-bottom: 0;"></p>
+      </section>
+
+      <section class="stack-md">
+        <div class="section-header">
+          <h2 style="margin: 0;">Episodes</h2>
+        </div>
+        <div id="story-episodes-container" class="stack-md"></div>
+      </section>
+
+      <section id="story-connections-section" class="card" hidden>
+        <div class="card__eyebrow">Universe Threads</div>
+        <h2 class="card__title">Connections to Other Stories</h2>
+        <div id="story-connections-list" class="item-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="public-footer" class="site-footer"></footer>
+
+  <script type="module" src="./js/pages/public-story.js"></script>
+</body>
+</html>

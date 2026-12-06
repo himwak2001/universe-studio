@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Universe Studio — Original Fiction Platform</title>
+  <meta name="description" content="Explore published stories, episodes, and characters from an original fictional universe.">
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/components.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="./index.html">
+        <span class="brand__mark" aria-hidden="true">U</span>
+        <span>Universe Studio</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <span class="badge badge--info">Phase 1 Foundation</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="card__eyebrow">Public Universe Portal</div>
+      <h1 class="hero__title">Stories woven across one living universe.</h1>
+      <p class="hero__subtitle">
+        Welcome to Universe Studio. The foundation is live—ready for Supabase authentication,
+        private Markdown episode authoring, and curated public storytelling.
+      </p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="#system-status">Inspect Deployment Status</a>
+        <a class="btn btn--secondary" href="#roadmap">View Build Roadmap</a>
+      </div>
+    </section>
+
+    <section id="system-status" class="grid-2">
+      <article class="card">
+        <div class="card__eyebrow">Environment Diagnostics</div>
+        <h2 class="card__title">Runtime &amp; Subpath Check</h2>
+        <p class="muted">
+          Verifies that ES modules, CSS tokens, and subpath-safe URLs resolve properly both locally and on GitHub Pages.
+        </p>
+        <ul class="status-list">
+          <li class="status-list__item">
+            <span class="muted">Origin</span>
+            <code id="status-origin">Checking...</code>
+          </li>
+          <li class="status-list__item">
+            <span class="muted">Detected Base Path</span>
+            <code id="status-base-path">Checking...</code>
+          </li>
+          <li class="status-list__item">
+            <span class="muted">Supabase Connection</span>
+            <span id="status-supabase" class="badge badge--warning">Checking...</span>
+          </li>
+        </ul>
+      </article>
+
+      <article id="roadmap" class="card">
+        <div class="card__eyebrow">Dual Experience</div>
+        <h2 class="card__title">Next Milestones</h2>
+        <p class="muted">
+          Upcoming modules will roll out incrementally with strict Row Level Security separating private drafts from public lore.
+        </p>
+        <ul class="status-list">
+          <li class="status-list__item">
+            <span>Phase 1B — Supabase Schema &amp; RLS</span>
+            <span class="badge badge--info">Next</span>
+          </li>
+          <li class="status-list__item">
+            <span>Phase 2 — Protected Studio Auth</span>
+            <span class="badge badge--warning">Queued</span>
+          </li>
+          <li class="status-list__item">
+            <span>Phase 3–4 — Stories &amp; Markdown Editor</span>
+            <span class="badge badge--warning">Queued</span>
+          </li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      Universe Studio &middot; Static Frontend + Supabase PostgreSQL
+    </div>
+  </footer>
+
+  <script type="module" src="./js/pages/home.js"></script>
+</body>
+</html>

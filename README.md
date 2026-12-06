@@ -1,0 +1,37 @@
+# Universe Studio
+
+A personal creative studio and public reading platform for building, organizing, and publishing an original fictional universe.
+
+## Architecture Overview
+
+- **Frontend:** Vanilla HTML5, CSS3, ES6+ JavaScript Modules (zero framework, zero build step)
+- **Backend / Auth / DB / Storage:** Supabase (PostgreSQL + Row Level Security + Auth + Storage)
+- **Hosting & CI/CD:** GitHub Pages via GitHub Actions
+
+## Project Structure
+
+- `index.html` — Public Universe landing page
+- `css/` — Design system tokens (`tokens.css`), base styles (`base.css`), reusable components (`components.css`)
+- `js/` — Configuration (`config.js`), services, utilities, and page controllers
+- `supabase/migrations/` — Version-controlled PostgreSQL schema, public views, and RLS policies
+- `.github/workflows/deploy.yml` — Static deployment workflow for GitHub Pages
+
+## Local Development
+
+Because this project uses native ES Modules (`<script type="module">`), serve it over HTTP rather than opening files directly with `file://`:
+
+```powershell
+npx serve .
+```
+
+Then open the URL printed in your terminal (typically `http://localhost:3000`).
+
+## Security Rules
+
+- **Never** commit `service_role` keys, database passwords, or `.env` files.
+- Only the Supabase **publishable / anon key** is used in client-side `js/config.js`.
+- All private data protection is enforced in PostgreSQL via Row Level Security (RLS) and restricted `public_*` views.
+
+## Current Status
+
+- **Phase 1A (In Progress):** Local foundation, design system, base-path routing helper, and GitHub Pages workflow.

@@ -1,0 +1,16 @@
+# Environment & local secrets
+.env
+.env.*
+js/config.local.js
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Dependencies / build outputs (if any local tooling is ever used)
+node_modules/
+_site/
+
+# Supabase CLI temp files
+supabase/.temp/
